@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TinnitusOnce</title>
+<style>
+:root{
+  --bg:#16130f; --card:#221d16; --card2:#2b241a; --line:#3a3226;
+  --txt:#f3ead9; --mut:#b8ab90; --acc:#e8a33d; --acc2:#7fb069;
+  --sat:0px; --sab:0px; --danger:#e4572e;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.45}
+#appbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(10px + var(--sat)) 16px 10px;
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+#appbar .dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:0 0 auto}
+#appbar h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+#appbar .sub{margin-left:auto;font-size:12px;color:var(--mut)}
+main{padding:14px 14px calc(96px + var(--sab));max-width:640px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.hero-num{font-size:40px;font-weight:800;line-height:1.05}
+.hero-cap{color:var(--mut);font-size:14px;margin-top:4px}
+h2{font-size:17px;margin:2px 0 10px}
+h3{font-size:15px;margin:14px 0 8px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)} .small{font-size:13px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700;
+  background:var(--acc);color:#1c1508;cursor:pointer;text-align:center}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn:disabled{opacity:.45}
+.btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#1d1811;border-top:1px solid var(--line);
+  display:flex;padding:8px 8px calc(8px + var(--sab))}
+#tabbar button{flex:1;background:transparent;border:0;color:var(--mut);font-size:13px;font-weight:700;
+  padding:10px 4px;border-radius:10px;cursor:pointer}
+#tabbar button.on{color:var(--acc);background:var(--card2)}
+.entry-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:13px 14px;margin:0 0 10px;cursor:pointer;width:100%;text-align:left;color:var(--txt)}
+.entry-row .t{font-weight:700;font-size:15px}
+.entry-row .s{color:var(--mut);font-size:13px;margin-top:2px}
+.entry-row .chev{margin-left:auto;color:var(--mut);font-size:20px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mut)}
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.on{display:block}
+.sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#201a12;
+  border-radius:18px 18px 0 0;padding:18px 16px calc(18px + var(--sab));border-top:1px solid var(--line)}
+.field{margin:0 0 14px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:0 0 6px}
+.field input[type=text],.field input[type=number],.field input[type=date],.field input[type=time],
+.field input[type=datetime-local],.field select,.field textarea{
+  width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--txt);
+  padding:12px;font-size:16px}
+.field textarea{min-height:64px;resize:vertical}
+.field input[type=range]{width:100%;accent-color:var(--acc)}
+.rangeval{font-weight:800;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;
+  padding:8px 13px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:#1c1508;border-color:var(--acc);font-weight:700}
+.err{color:#ff9c7a;font-size:13px;min-height:18px;margin:2px 0 8px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--mut)} .kv .v{font-weight:600;text-align:right;white-space:pre-wrap}
+.backbtn{background:transparent;border:0;color:var(--acc);font-size:16px;font-weight:700;padding:6px 0;cursor:pointer}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 7px}
+.xrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;color:var(--txt);cursor:pointer}
+.xrow .n{font-weight:700}.xrow .d{color:var(--mut);font-size:13px}
+.pill{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:999px;
+  padding:2px 10px;font-size:12px;font-weight:700}
+.probox{border:1px solid var(--acc);border-radius:14px;padding:16px;background:var(--card)}
+ul.tick{margin:0;padding-left:20px}ul.tick li{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div id="appbar"><span class="dot"></span><h1 id="appName"></h1><span class="sub" id="proPill"></span></div>
+<main>
+  <!-- HOME -->
+  <section class="view on" id="view-home">
+    <div class="card" id="heroCard"></div>
+    <div class="card"><h2 id="pitchH"></h2><p class="mut" id="pitchB"></p>
+      <button class="btn" id="btnQuickAdd"></button></div>
+    <div class="card"><h2>How it works</h2><ol class="steps" id="howSteps"></ol></div>
+    <div class="card"><h2>What's included</h2><div id="freePro"></div></div>
+    <div class="card" id="discCard"><h2>Please know</h2><p class="small mut" id="discText"></p></div>
+  </section>
+  <!-- LOG -->
+  <section class="view" id="view-log">
+    <button class="btn" id="btnAdd"></button>
+    <div style="height:12px"></div>
+    <div id="entryList"></div>
+  </section>
+  <!-- DETAIL -->
+  <section class="view" id="view-detail">
+    <button class="backbtn" id="btnBackDetail">‹ Log</button>
+    <div class="card"><h2 id="detailTitle"></h2><div id="detailBody"></div></div>
+    <div class="btnrow">
+      <button class="btn sec" id="btnEdit">Edit</button>
+      <button class="btn danger" id="btnDelete">Delete</button>
+    </div>
+  </section>
+  <!-- MORE -->
+  <section class="view" id="view-more">
+    <div class="probox" id="paywallBox"></div>
+    <div style="height:14px"></div>
+    <div class="card"><h2>Your data</h2>
+      <p class="small mut" id="dataLine"></p>
+      <div class="btnrow">
+        <button class="btn sec" id="btnExport">Export CSV</button>
+        <button class="btn sec" id="btnBackup">Backup</button>
+      </div>
+      <div style="height:10px"></div>
+      <label class="btn sec" style="display:block">Restore backup
+        <input type="file" id="fileRestore" accept=".json,application/json" style="display:none">
+      </label>
+      <p class="small mut">Everything is stored only on this phone. Export or back up whenever you like — the files are yours.</p>
+    </div>
+    <div class="card"><h2>More from Mergify Studios</h2><div id="xpromo"></div></div>
+    <div class="card"><h2>About</h2><p class="small mut" id="aboutText"></p>
+      <p class="small mut">Version 1.0.0 · Made by Mergify Studios</p></div>
+  </section>
+</main>
+<nav id="tabbar">
+  <button data-tab="home" class="on">Home</button>
+  <button data-tab="log" id="tabLogBtn">Log</button>
+  <button data-tab="more">More</button>
+</nav>
+<!-- ADD / EDIT SHEET -->
+<div class="sheet" id="sheet">
+  <div class="scrim" id="sheetScrim"></div>
+  <div class="panel">
+    <button class="backbtn" id="btnBackSheet">‹ Cancel</button>
+    <h2 id="sheetTitle"></h2>
+    <form id="entryForm" novalidate></form>
+    <div class="err" id="formErr"></div>
+    <button class="btn" id="btnSave">Save entry</button>
+  </div>
+</div>
+<!-- CONFIRM SHEET -->
+<div class="sheet" id="confirmSheet">
+  <div class="scrim"></div>
+  <div class="panel">
+    <h2 id="confirmTitle"></h2>
+    <p class="mut" id="confirmBody"></p>
+    <div class="btnrow">
+      <button class="btn sec" id="btnConfirmNo">Keep it</button>
+      <button class="btn danger" id="btnConfirmYes">Delete</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= APP CONFIG (per-app) ================= */
+const CFG = {
+  slug: "tinnitusonce",
+  name: "TinnitusOnce",
+  freeCap: 30,
+  capNoun: "entries",
+  logTab: "Diary",
+  addTitle: "Log a spike",
+  editTitle: "Edit spike entry",
+  emptyText: "No entries yet. Log the next spike when it happens \u2014 it takes ten seconds.",
+  pitchH: "A ten-second spike diary for tinnitus patterns",
+  pitchB: "Log spike loudness, ear, sound type, sleep, caffeine and noise exposure in your own words \u2014 offline, with no account and no sound library \u2014 so the pattern is documented when your audiologist asks.",
+  howSteps: [
+    "Tap Log a spike and score how loud it was, from 0 to 10.",
+    "Add the ear, the sound type, and how long the spike lasted.",
+    "Add last night's sleep, caffeine and the day's noise, in your own words.",
+    "Your diary stays on this phone \u2014 no account, no cloud, no ads."
+  ],
+  proPitch: "TinnitusOnce Pro unlocks the full diary \u2014 built for the audiology work-up this diary exists for.",
+  proFeatures: [
+    "Unlimited diary entries",
+    "CSV export \u2014 bring it to your audiology appointment",
+    "Backup and restore \u2014 your data stays yours",
+    "Every future feature in this app"
+  ],
+  disclaimer: "TinnitusOnce is a personal diary. It is not a medical device, does not diagnose or treat any condition, and does not provide medical advice. Always follow your own clinician's guidance.",
+  about: "TinnitusOnce is an offline tinnitus spike diary from Mergify Studios. It is a diary only \u2014 no sounds and no masking library. It keeps a record of spike loudness, ear, sound type, sleep, caffeine and noise exposure \u2014 in your own words \u2014 on this phone only. No account, no cloud, no ads, no internet permission.",
+  fields: [
+    {key:"date", label:"Date and time", type:"datetime", required:true},
+    {key:"loudness", label:"Spike loudness", type:"range", min:0, max:10, def:5},
+    {key:"ear", label:"Ear", type:"radio", options:["Left","Right","Both","Head"]},
+    {key:"sound", label:"Sound", type:"radio", options:["Ringing","Buzzing","Hissing","Roaring","Clicking","Other"]},
+    {key:"durationMin", label:"How long the spike lasted (minutes)", type:"number", min:0, max:1440},
+    {key:"sleep", label:"Last night's sleep", type:"range", min:0, max:10, def:5},
+    {key:"caffeine", label:"Caffeine drinks today", type:"number", min:0, max:20},
+    {key:"noise", label:"Noise exposure", type:"radio", options:["Quiet day","Moderate","Loud exposure"]},
+    {key:"notes", label:"Notes", type:"textarea", placeholder:"Anything else about this spike"}
+  ],
+  heroHTML: function(entries){
+    if(!entries.length) return '<div class="hero-num">Start today</div><div class="hero-cap">No entries yet. Log the next spike when it happens \u2014 it takes ten seconds, and starts the pattern your audiologist will ask about.</div>';
+    var last = entries[0];
+    var lastT = Date.parse(last.date);
+    var recent = entries.filter(function(e){ var t = Date.parse(e.date); return !isNaN(t) && !isNaN(lastT) && Math.abs(lastT - t) <= 7*86400000 && e.loudness!=null; });
+    var avg = null;
+    if(recent.length){ var s = 0; recent.forEach(function(e){ s += Number(e.loudness); }); avg = Math.round((s/recent.length)*10)/10; }
+    return '<div class="hero-num">Loudness ' + (last.loudness==null?"\u2013":last.loudness) + '<span style="font-size:20px">/10</span></div><div class="hero-cap">Last spike ' + fmtDate(String(last.date).slice(0,10)) + ' \u00b7 ' + entries.length + (entries.length===1?" entry":" entries") + ' in your diary' + (avg==null?"":" \u00b7 7-day average loudness " + avg + "/10") + '</div>';
+  },
+  rowTitle: function(e){ return fmtDate(String(e.date).slice(0,10)) + " \u2014 Loudness " + (e.loudness==null?"\u2013":e.loudness) + "/10"; },
+  rowSub: function(e){ var p=[]; if(e.ear) p.push(e.ear); if(e.sound) p.push(e.sound); return p.join(" \u00b7 ") || "Spike entry"; },
+  xpromo: [
+    {name:"BreathOnce", pkg:"com.mergifystudios.breathonce", blurb:"An offline breathwork timer \u2014 pay once, no classes."},
+    {name:"TriggerDiary", pkg:"com.mergifystudios.triggerdiary", blurb:"A food and symptom diary that stays on your phone."},
+    {name:"Glucose Log", pkg:"com.mergifystudios.glucoselog", blurb:"Blood sugar tracker and diabetes diary."}
+  ]
+};
+/* ================= CORE (shared fleet probe core) ================= */
+const $ = s => document.querySelector(s);
+const storeKey = CFG.slug + "_v1";
+let S = load();
+function load(){
+  try{ const raw = localStorage.getItem(storeKey); if(raw){ const o = JSON.parse(raw);
+    if(o && Array.isArray(o.entries)) return o; } }catch(e){}
+  return { entries: [], pro: false, proSource: null };
+}
+function save(){ try{ localStorage.setItem(storeKey, JSON.stringify(S)); }catch(e){} }
+function isPro(){ return true; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function todayStr(d){ d = d||new Date(); const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function nowTimeStr(d){ d = d||new Date(); const p=n=>String(n).padStart(2,"0");
+  return p(d.getHours())+":"+p(d.getMinutes()); }
+function fmtDate(ds){ if(!ds) return ""; const p = String(ds).split("-");
+  if(p.length!==3) return ds; const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return M[(+p[1])-1]+" "+(+p[2])+", "+p[0]; }
+
+/* ---------- native bridges (all guarded: page also runs in a browser) ---------- */
+function setSub(b){ try{ if(window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(!!b); }catch(e){} }
+window.__setInsets = function(t,b){ document.documentElement.style.setProperty("--sat", (t||0)+"px");
+  document.documentElement.style.setProperty("--sab", (b||0)+"px"); };
+window.__onNativeResume = function(){};
+window.__onReviewResult = function(){};
+/* Fleet review gate: fires the native Play review flow at the 3rd completed
+   core action, persisted, at most once per 30 days, max 2 in the app's life. */
+function reviewGate(){ try{
+  let g = {}; try{ g = JSON.parse(localStorage.getItem("reviewGate_v1") || "{}") || {}; }catch(e){}
+  g.actions = (g.actions || 0) + 1;
+  let fire = false;
+  if(g.actions >= 3 && (g.asks || 0) < 2 && (!g.last || (Date.now() - g.last) > 30*24*3600*1000)){
+    g.asks = (g.asks || 0) + 1; g.last = Date.now(); fire = true; }
+  try{ localStorage.setItem("reviewGate_v1", JSON.stringify(g)); }catch(e){}
+  if(fire && window.ReviewBridge && ReviewBridge.requestReview) ReviewBridge.requestReview();
+}catch(e){} }
+function openStore(pkg){ try{ if(window.AndroidBridge && AndroidBridge.openStore){ AndroidBridge.openStore(pkg); return; } }catch(e){}
+  location.href = "https://apps.apple.com/search?term=" + pkg; }
+function saveFile(name, content){ try{ if(window.AndroidBridge && AndroidBridge.saveTextFile){
+    AndroidBridge.saveTextFile(name, content); return true; } }catch(e){}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type:"text/plain"}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 400); return true; }
+
+/* ---------- navigation / BACK-NAV-STANDARD ---------- */
+let curTab = "home", detailId = null, sheetOpen = false, confirmOpen = false, editingId = null;
+function syncSub(){ setSub(sheetOpen || confirmOpen || detailId !== null); }
+function showTab(t){ curTab = t; detailId = null;
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  $("#view-" + t).classList.add("on");
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  syncSub(); window.scrollTo(0,0); }
+function openDetail(id){ detailId = id;
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  $("#view-detail").classList.add("on"); renderDetail(); syncSub(); window.scrollTo(0,0); }
+function closeDetail(){ detailId = null; showTab("log"); }
+window.PRBack = function(){
+  if(confirmOpen){ closeConfirm(); return true; }
+  if(sheetOpen){ closeSheet(); return true; }
+  if(detailId !== null){ closeDetail(); return true; }
+  return false; };
+document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+$("#btnBackDetail").addEventListener("click", () => window.PRBack());
+
+/* ---------- form generation from FIELDS ---------- */
+function fieldInputHTML(f){
+  const v = f._v;
+  if(f.type === "range") return `<input type="range" data-field="${f.key}" min="${f.min}" max="${f.max}" step="${f.step||1}" value="${v==null?f.def||f.min:v}" oninput="this.previousElementSibling.querySelector('.rangeval').textContent=this.value">`;
+  if(f.type === "select") return `<select data-field="${f.key}">${(f.options||[]).map(o => `<option value="${esc(o)}"${String(v)===String(o)?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  if(f.type === "chips" || f.type === "radio"){
+    const sel = f.type === "chips" ? (Array.isArray(v) ? v : []) : (v ? [v] : []);
+    return `<div class="chips" data-field="${f.key}" data-kind="${f.type}">${(f.options||[]).map(o =>
+      `<button type="button" class="chip${sel.includes(o)?" on":""}" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  }
+  if(f.type === "textarea") return `<textarea data-field="${f.key}" placeholder="${esc(f.placeholder||"")}">${esc(v||"")}</textarea>`;
+  if(f.type === "check") return `<div class="chips" data-field="${f.key}" data-kind="radio"><button type="button" class="chip${v==="Yes"?" on":""}" data-val="Yes">Yes</button><button type="button" class="chip${v==="No"?" on":""}" data-val="No">No</button></div>`;
+  const t = f.type || "text";
+  return `<input type="${t}" data-field="${f.key}" value="${esc(v==null?"":v)}" ${f.min!=null?`min="${f.min}"`:""} ${f.max!=null?`max="${f.max}"`:""} ${f.step?`step="${f.step}"`:""} placeholder="${esc(f.placeholder||"")}">`;
+}
+function groupItemHTML(f, item, idx){
+  return `<div class="card" style="margin:0 0 10px" data-group-item="${f.key}" data-idx="${idx}">` +
+    (f.itemFields||[]).map(sf => { const c = Object.assign({}, sf, {_v: item ? item[sf.key] : undefined});
+      return `<div class="field"><label>${esc(sf.label)}</label>${fieldInputHTML(c)}</div>`; }).join("") +
+    `<button type="button" class="btn danger" data-del-group="${f.key}">Remove</button></div>`;
+}
+function buildForm(entry){
+  const form = $("#entryForm"); form.innerHTML = "";
+  CFG.fields.forEach(f => {
+    const wrap = document.createElement("div"); wrap.className = "field";
+    if(f.type === "group"){
+      wrap.innerHTML = `<label>${esc(f.label)}</label><div data-group="${f.key}">` +
+        ((entry && Array.isArray(entry[f.key]) ? entry[f.key] : [{}]).map((it,i) => groupItemHTML(f, it, i)).join("")) +
+        `</div><button type="button" class="btn sec" data-add-group="${f.key}">+ Add ${esc(f.itemLabel||"item")}</button>`;
+    } else {
+      const c = Object.assign({}, f, {_v: entry ? entry[f.key] : (f.type==="date" ? todayStr() : f.type==="time" ? nowTimeStr() : f.type==="datetime" ? todayStr()+"T"+nowTimeStr() : undefined)});
+      wrap.innerHTML = `<label>${esc(f.label)}${f.type==="range" ? ` — <span class="rangeval">${c._v==null?f.def||f.min:c._v}</span>` : ""}</label>` + fieldInputHTML(c);
+    }
+    form.appendChild(wrap);
+  });
+  form.querySelectorAll(".chips").forEach(box => {
+    box.addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return;
+      if(box.dataset.kind === "radio"){ box.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); b.classList.add("on"); }
+      else b.classList.toggle("on"); });
+  });
+  form.querySelectorAll("[data-add-group]").forEach(btn => btn.addEventListener("click", () => {
+    const f = CFG.fields.find(x => x.key === btn.dataset.addGroup);
+    const box = form.querySelector(`[data-group="${f.key}"]`);
+    const div = document.createElement("div"); div.innerHTML = groupItemHTML(f, {}, box.children.length);
+    box.appendChild(div.firstChild); wireGroup(f); }));
+  CFG.fields.filter(f => f.type === "group").forEach(wireGroup);
+}
+function wireGroup(f){
+  document.querySelectorAll(`[data-group="${f.key}"] [data-del-group]`).forEach(btn => {
+    btn.onclick = () => { const item = btn.closest("[data-group-item]");
+      const box = item.parentElement; item.remove();
+      if(!box.children.length){ const div = document.createElement("div");
+        div.innerHTML = groupItemHTML(f, {}, 0); box.appendChild(div.firstChild); wireGroup(f); } };
+  });
+  document.querySelectorAll(`[data-group="${f.key}"] .chips`).forEach(box => {
+    if(box._wired) return; box._wired = 1;
+    box.addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return;
+      if(box.dataset.kind === "radio"){ box.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); b.classList.add("on"); }
+      else b.classList.toggle("on"); });
+  });
+}
+function readField(root, f){
+  const el = root.querySelector(`[data-field="${f.key}"]`); if(!el) return undefined;
+  if(f.type === "chips") return Array.from(el.querySelectorAll(".chip.on")).map(c => c.dataset.val);
+  if(f.type === "radio" || f.type === "check"){ const on = el.querySelector(".chip.on"); return on ? on.dataset.val : ""; }
+  if(f.type === "range" || f.type === "number") { const v = el.value === "" ? "" : parseFloat(el.value); return v; }
+  return el.value.trim();
+}
+function readForm(){
+  const out = {}; const form = $("#entryForm");
+  for(const f of CFG.fields){
+    if(f.type === "group"){
+      out[f.key] = Array.from(form.querySelectorAll(`[data-group-item="${f.key}"]`)).map(item => {
+        const o = {}; (f.itemFields||[]).forEach(sf => { o[sf.key] = readField(item, sf); }); return o; })
+        .filter(o => Object.values(o).some(v => v !== "" && v != null && !(Array.isArray(v) && !v.length)));
+    } else out[f.key] = readField(form, f);
+  }
+  return out;
+}
+function validateForm(vals){
+  for(const f of CFG.fields){
+    if(f.type === "group") continue;
+    const v = vals[f.key];
+    if(f.required && (v === "" || v == null || (Array.isArray(v) && !v.length))) return `Please add: ${f.label}`;
+    if((f.type === "number" || f.type === "range") && v !== "" && v != null){
+      if(f.min != null && v < f.min) return `${f.label} must be at least ${f.min}`;
+      if(f.max != null && v > f.max) return `${f.label} must be ${f.max} or less`;
+    }
+  }
+  return "";
+}
+
+/* ---------- sheet / confirm ---------- */
+function openSheet(entry){
+  if(!entry && !isPro() && S.entries.length >= CFG.freeCap){ showTab("more");
+    document.getElementById("paywallBox").scrollIntoView({behavior:"smooth"}); return; }
+  editingId = entry ? entry.id : null;
+  $("#sheetTitle").textContent = entry ? CFG.editTitle : CFG.addTitle;
+  buildForm(entry); $("#formErr").textContent = "";
+  sheetOpen = true; $("#sheet").classList.add("on"); syncSub(); }
+function closeSheet(){ sheetOpen = false; editingId = null; $("#sheet").classList.remove("on"); syncSub(); }
+$("#sheetScrim").addEventListener("click", () => window.PRBack());
+$("#btnBackSheet").addEventListener("click", () => window.PRBack());
+$("#btnSave").addEventListener("click", () => {
+  const vals = readForm(); const err = validateForm(vals);
+  if(err){ $("#formErr").textContent = err; return; }
+  const wasEditing = editingId;
+  if(editingId){ const e = S.entries.find(x => x.id === editingId); if(e) Object.assign(e, vals); }
+  else S.entries.unshift(Object.assign({ id: "e" + Date.now().toString(36) + Math.floor(Math.random()*999), ts: Date.now() }, vals));
+  save(); closeSheet(); renderAll(); reviewGate();
+  if(wasEditing && detailId !== null) renderDetail();
+});
+let confirmCb = null;
+function openConfirm(title, body, yesLabel, cb){ $("#confirmTitle").textContent = title;
+  $("#confirmBody").textContent = body; $("#btnConfirmYes").textContent = yesLabel;
+  confirmCb = cb; confirmOpen = true; $("#confirmSheet").classList.add("on"); syncSub(); }
+function closeConfirm(){ confirmOpen = false; confirmCb = null; $("#confirmSheet").classList.remove("on"); syncSub(); }
+$("#btnConfirmNo").addEventListener("click", () => closeConfirm());
+$("#btnConfirmYes").addEventListener("click", () => { const cb = confirmCb; closeConfirm(); if(cb) cb(); });
+
+/* ---------- rendering ---------- */
+function renderProPill(){ $("#proPill").innerHTML = ""; }
+function renderHero(){ $("#heroCard").innerHTML = CFG.heroHTML(S.entries, isPro()); }
+function renderList(){
+  const box = $("#entryList");
+  if(!S.entries.length){ box.innerHTML = `<div class="empty">${esc(CFG.emptyText)}</div>`; return; }
+  box.innerHTML = "";
+  S.entries.forEach(e => { const b = document.createElement("button"); b.className = "entry-row";
+    b.innerHTML = `<span><span class="t">${esc(CFG.rowTitle(e))}</span><div class="s">${esc(CFG.rowSub(e))}</div></span><span class="chev">›</span>`;
+    b.addEventListener("click", () => openDetail(e.id)); box.appendChild(b); });
+}
+function detailRows(e){
+  let rows = "";
+  CFG.fields.forEach(f => {
+    if(f.type === "group"){ const items = Array.isArray(e[f.key]) ? e[f.key] : [];
+      rows += `<div class="kv"><span class="k">${esc(f.label)}</span><span class="v">${items.length} logged</span></div>`;
+      items.forEach((it,i) => { rows += `<div class="kv"><span class="k">${esc(f.itemLabel||"Item")} ${i+1}</span><span class="v">${esc((f.itemFields||[]).map(sf => it[sf.key]).filter(v => v !== "" && v != null).join(" · "))}</span></div>`; });
+      return; }
+    let v = e[f.key]; if(Array.isArray(v)) v = v.join(", ");
+    if(v === "" || v == null) return;
+    if(f.type === "date") v = fmtDate(v);
+    rows += `<div class="kv"><span class="k">${esc(f.label)}</span><span class="v">${esc(v)}</span></div>`; });
+  return rows;
+}
+function renderDetail(){ const e = S.entries.find(x => x.id === detailId); if(!e){ closeDetail(); return; }
+  $("#detailTitle").textContent = CFG.rowTitle(e); $("#detailBody").innerHTML = detailRows(e); }
+$("#btnEdit").addEventListener("click", () => { const e = S.entries.find(x => x.id === detailId); if(e) openSheet(e); });
+$("#btnDelete").addEventListener("click", () => { const e = S.entries.find(x => x.id === detailId); if(!e) return;
+  openConfirm("Delete this entry?", "This removes the entry from this phone. This cannot be undone.", "Delete", () => {
+    S.entries = S.entries.filter(x => x.id !== detailId); save(); closeDetail(); renderAll(); }); });
+function renderPaywall(){
+  const box = $("#paywallBox");
+  box.innerHTML = `<h2>Full version</h2><p class="mut">Every feature is unlocked on this phone \u2014 unlimited ${esc(CFG.capNoun)}, CSV export and backup included. No subscription, no account, no ads. Thank you for supporting a small studio.</p>`;
+}
+function renderData(){ $("#dataLine").textContent = `${S.entries.length} ${CFG.capNoun} on this phone.`; }
+function renderAll(){ renderHero(); renderList(); renderPaywall(); renderData(); renderProPill(); }
+
+/* ---------- export / backup ---------- */
+function csvCell(v){ if(Array.isArray(v)) v = v.join("; "); if(v == null) v = "";
+  v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function buildCSV(){
+  const cols = []; CFG.fields.forEach(f => { if(f.type === "group"){ (f.itemFields||[]).forEach(sf => cols.push({label: f.label + ": " + sf.label, get: e => (Array.isArray(e[f.key]) ? e[f.key].map(it => it[sf.key]).filter(v => v !== "" && v != null).join("; ") : "")})); }
+    else cols.push({label: f.label, get: e => e[f.key]}); });
+  const head = cols.map(c => csvCell(c.label)).join(",");
+  const lines = S.entries.slice().reverse().map(e => cols.map(c => csvCell(c.get(e))).join(","));
+  return head + "\n" + lines.join("\n") + "\n";
+}
+function needPro(){ if(isPro()) return true; showTab("more");
+  document.getElementById("paywallBox").scrollIntoView({behavior:"smooth"}); return false; }
+$("#btnExport").addEventListener("click", () => { if(!needPro()) return;
+  saveFile(CFG.slug + "-export.csv", buildCSV()); });
+$("#btnBackup").addEventListener("click", () => { if(!needPro()) return;
+  saveFile(CFG.slug + "-backup.json", JSON.stringify({ app: CFG.slug, v: 1, entries: S.entries }, null, 2)); });
+$("#fileRestore").addEventListener("change", ev => {
+  const file = ev.target.files && ev.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = () => { try{ const o = JSON.parse(String(r.result));
+      if(!o || o.app !== CFG.slug || !Array.isArray(o.entries)) throw new Error("bad file");
+      openConfirm("Restore this backup?", `This replaces the ${S.entries.length} entries on this phone with ${o.entries.length} from the backup.`, "Restore", () => {
+        S.entries = o.entries; save(); renderAll(); showTab("log"); });
+    }catch(e){ openConfirm("That file is not a backup", "The file could not be read as a " + CFG.name + " backup. Nothing was changed.", "OK", null); } };
+  r.readAsText(file); ev.target.value = ""; });
+
+/* ---------- static home content ---------- */
+$("#appName").textContent = CFG.name;
+$("#tabLogBtn").textContent = CFG.logTab || "Log";
+$("#pitchH").textContent = CFG.pitchH; $("#pitchB").textContent = CFG.pitchB;
+$("#btnQuickAdd").textContent = CFG.addTitle; $("#btnAdd").textContent = CFG.addTitle;
+$("#howSteps").innerHTML = CFG.howSteps.map(s => `<li>${esc(s)}</li>`).join("");
+$("#freePro").innerHTML = `<div class="kv"><span class="k">Full version</span><span class="v">Unlimited ${esc(CFG.capNoun)} + CSV export + backup</span></div>`;
+$("#discText").textContent = CFG.disclaimer;
+$("#aboutText").textContent = CFG.about;
+$("#xpromo").innerHTML = "";
+CFG.xpromo.forEach(x => { const b = document.createElement("button"); b.className = "xrow";
+  b.innerHTML = `<span><span class="n">${esc(x.name)}</span><div class="d">${esc(x.blurb)}</div></span>`;
+  b.addEventListener("click", () => openStore(x.pkg)); $("#xpromo").appendChild(b); });
+$("#btnQuickAdd").addEventListener("click", () => { showTab("log"); openSheet(null); });
+$("#btnAdd").addEventListener("click", () => openSheet(null));
+renderAll();
+</script>
+</body>
+</html>
